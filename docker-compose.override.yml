@@ -1,0 +1,35 @@
+services:
+
+  backend:
+    networks:
+      - default
+      - recovery-network
+
+    depends_on:
+      recovery-worker:
+        condition: service_healthy
+
+  recovery-worker:
+    build: ./backend
+    container_name: autoheal-recovery
+    command: ["node", "services/recoveryWorker.js"]
+    restart: unless-stopped
+
+    environment:
+      ALLOWED_PROJECT: "autoheal"
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    networks:
+      - recovery-network
+
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+networks:
+  recovery-network:
+    internal: true

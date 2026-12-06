@@ -1,4 +1,4 @@
-﻿require("dotenv").config();
+require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
@@ -37,9 +37,9 @@ app.use("/api/applications", applicationRoutes);
 
 const PORT = process.env.PORT || 5000;
 
-async function startServer() {
+app.use("/api/incidents", require("./routes/incidentRoutes")); async function startServer() {
     try {
-        await connectDB();
+        await connectDB(); require("./services/monitor").startMonitor();
 
         const server = app.listen(PORT, "0.0.0.0", () => {
             console.log(`AutoHeal running on port ${PORT}`);
