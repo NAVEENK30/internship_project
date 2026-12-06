@@ -1,4 +1,4 @@
-const express = require("express");
+﻿const express = require("express");
 const Application = require("../models/Application");
 
 const router = express.Router();
@@ -10,7 +10,7 @@ router.post("/", async (req, res) => {
         if (
             typeof name !== "string" ||
             !name.trim() ||
-            url !== "http://localhost:4000/health" ||
+            url !== "http://sample-application:4000/health" ||
             containerName !== "autoheal-sample"
         ) {
             return res.status(400).json({

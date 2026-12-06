@@ -3,7 +3,7 @@ import axios from "axios";
 import { ShieldCheck, Server, Activity, AlertTriangle, RefreshCw } from "lucide-react";
 import "./App.css";
 
-const API = "http://127.0.0.1:5000/api/applications";
+const API = "/api/applications";
 
 function App() {
     const [apps, setApps] = useState([]);
@@ -37,7 +37,7 @@ function App() {
         try {
             await axios.post(API, {
                 name,
-                url: "http://localhost:4000/health",
+                url: "http://sample-application:4000/health",
                 containerName: "autoheal-sample"
             });
 
@@ -90,7 +90,7 @@ function App() {
                         required />
 
                     <label>Health Check URL</label>
-                    <input value="http://localhost:4000/health" readOnly />
+                    <input value="http://sample-application:4000/health" readOnly />
 
                     <label>Container Name</label>
                     <input value="autoheal-sample" readOnly />
@@ -132,3 +132,4 @@ function App() {
 }
 
 export default App;
+
