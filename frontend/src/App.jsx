@@ -1,122 +1,134 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+﻿import { useEffect, useState } from "react";
+import axios from "axios";
+import { ShieldCheck, Server, Activity, AlertTriangle, RefreshCw } from "lucide-react";
+import "./App.css";
+
+const API = "http://127.0.0.1:5000/api/applications";
 
 function App() {
-  const [count, setCount] = useState(0)
+    const [apps, setApps] = useState([]);
+    const [connected, setConnected] = useState(false);
+    const [message, setMessage] = useState("");
+    const [name, setName] = useState("Campus Portal");
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    async function loadApps() {
+        try {
+            const res = await axios.get(API);
+            const records = Array.isArray(res.data)
+                ? res.data
+                : res.data.value || [];
 
-      <div className="ticks"></div>
+            setApps(records);
+            setConnected(true);
+        } catch {
+            setConnected(false);
+        }
+    }
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+    useEffect(() => {
+        loadApps();
+        const timer = setInterval(loadApps, 5000);
+        return () => clearInterval(timer);
+    }, []);
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    async function register(e) {
+        e.preventDefault();
+
+        try {
+            await axios.post(API, {
+                name,
+                url: "http://localhost:4000/health",
+                containerName: "autoheal-sample"
+            });
+
+            setMessage("Application registered successfully.");
+            loadApps();
+        } catch (err) {
+            setMessage(
+                err.response?.status === 409
+                    ? "Application already registered."
+                    : "Registration failed."
+            );
+        }
+    }
+
+    const stats = [
+        { label: "Total Applications", value: apps.length, Icon: Server },
+        { label: "Healthy", value: apps.filter(a => a.status === "healthy").length, Icon: Activity },
+        { label: "Unhealthy", value: apps.filter(a => a.status === "unhealthy").length, Icon: AlertTriangle },
+        { label: "Recovering", value: apps.filter(a => a.status === "recovering").length, Icon: RefreshCw }
+    ];
+
+    return (
+        <main>
+            <header>
+                <div>
+                    <h1><ShieldCheck size={38}/> AutoHeal</h1>
+                    <p>Automated Application Monitoring and Recovery</p>
+                </div>
+                <span className={connected ? "online" : "offline"}>
+                    {connected ? "Backend Connected" : "Backend Disconnected"}
+                </span>
+            </header>
+
+            <div className="stats">
+                {stats.map(({label, value, Icon}) => (
+                    <div className="card" key={label}>
+                        <Icon color="#38bdf8"/>
+                        <h2>{value}</h2>
+                        <p>{label}</p>
+                    </div>
+                ))}
+            </div>
+
+            <section>
+                <h2>Register Application</h2>
+                <form onSubmit={register}>
+                    <label>Application Name</label>
+                    <input value={name}
+                        onChange={e => setName(e.target.value)}
+                        required />
+
+                    <label>Health Check URL</label>
+                    <input value="http://localhost:4000/health" readOnly />
+
+                    <label>Container Name</label>
+                    <input value="autoheal-sample" readOnly />
+
+                    <button type="submit">Register Application</button>
+                </form>
+                <p className="message">{message}</p>
+            </section>
+
+            <section>
+                <h2>Registered Applications</h2>
+
+                {apps.length === 0 && <p>No applications registered.</p>}
+
+                {apps.map(a => (
+                    <article key={a._id}>
+                        <div className="app-header">
+                            <h3>{a.name || a.containerName}</h3>
+                            <span className={"status " + a.status}>
+                                {a.status.toUpperCase()}
+                            </span>
+                        </div>
+
+                        <p>Endpoint: {a.url}</p>
+                        <p>Container: {a.containerName}</p>
+                        <p>Failed Checks: {a.failureCount}</p>
+                        <p>Last Checked: {
+                            a.lastChecked
+                            ? new Date(a.lastChecked).toLocaleString()
+                            : "Not monitored yet"
+                        }</p>
+                    </article>
+                ))}
+            </section>
+
+            <footer>AutoHeal | DevOps Internship Project</footer>
+        </main>
+    );
 }
 
-export default App
+export default App;
