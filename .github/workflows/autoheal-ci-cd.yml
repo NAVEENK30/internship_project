@@ -1,0 +1,105 @@
+name: AutoHeal CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  test-and-build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Backend syntax check
+        run: |
+          node --check backend/server.js
+          node --check backend/services/monitor.js
+          node --check backend/services/recoveryWorker.js
+
+      - name: Monitoring unit tests
+        run: node --test backend/tests/monitor.test.js
+
+      - name: Frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend production build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Sample application validation
+        run: node --check sample-application/server.js
+
+      - name: Docker Compose validation
+        run: docker compose config --quiet
+
+      - name: Docker image builds
+        run: |
+          docker build -t autoheal-backend:ci ./backend
+          docker build -t autoheal-frontend:ci ./frontend
+          docker build -t autoheal-sample:ci ./sample-application
+
+  publish-images:
+
+    needs: test-and-build
+
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Login to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and publish Docker images
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BASE="ghcr.io/${GITHUB_REPOSITORY,,}"
+
+          for SERVICE in backend frontend sample-application
+          do
+            IMAGE="$BASE-$SERVICE"
+
+            docker build \
+              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+              -t "$IMAGE:$GITHUB_SHA" \
+              -t "$IMAGE:latest" \
+              "./$SERVICE"
+
+            docker push "$IMAGE:$GITHUB_SHA"
+            docker push "$IMAGE:latest"
+          done
