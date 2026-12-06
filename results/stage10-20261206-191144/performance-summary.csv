@@ -1,0 +1,2 @@
+﻿"AutomaticRecoveryTests","SuccessfulAutomaticRecoveries","AutomaticComparisonTrials","ManualComparisonTrials","AverageAutomaticSeconds","AverageManualSeconds","AverageDetectionSeconds","AverageRecoverySeconds","AverageObservedDowntimeSeconds","RelativeTimeReductionPercent","RetryLimitVerified","CooldownVerifiedSeconds","EscalationVerified","ManualResponseDelaySeconds"
+"5","5","3","3","19.095","16.319","9.978","4.833","14.824","-17.01","2","65.01","True","10"

@@ -1,0 +1,19 @@
+﻿{
+    "_id":  "6b15669d4db442a8982f59ba",
+    "applicationId":  "6b150c2a015500e226c46044",
+    "applicationName":  "Campus Portal",
+    "containerName":  "autoheal-sample",
+    "reason":  "fetch failed",
+    "status":  "escalated",
+    "detectedAt":  "2026-12-06T13:43:57.606Z",
+    "firstFailureAt":  "2026-12-06T13:43:45.725Z",
+    "recoveryAttempts":  2,
+    "detectionTimeMs":  11881,
+    "createdAt":  "2026-12-06T13:43:57.607Z",
+    "updatedAt":  "2026-12-06T13:45:06.027Z",
+    "__v":  0,
+    "lastAttemptAt":  "2026-12-06T13:45:02.624Z",
+    "recoveryStartedAt":  "2026-12-06T13:43:57.614Z",
+    "lastError":  "fetch failed",
+    "escalatedAt":  "2026-12-06T13:45:06.027Z"
+}

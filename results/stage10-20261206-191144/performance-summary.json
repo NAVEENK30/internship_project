@@ -1,0 +1,16 @@
+﻿{
+    "AutomaticRecoveryTests":  5,
+    "SuccessfulAutomaticRecoveries":  5,
+    "AutomaticComparisonTrials":  3,
+    "ManualComparisonTrials":  3,
+    "AverageAutomaticSeconds":  19.095,
+    "AverageManualSeconds":  16.319,
+    "AverageDetectionSeconds":  9.978,
+    "AverageRecoverySeconds":  4.833,
+    "AverageObservedDowntimeSeconds":  14.824,
+    "RelativeTimeReductionPercent":  -17.01,
+    "RetryLimitVerified":  2,
+    "CooldownVerifiedSeconds":  65.01,
+    "EscalationVerified":  true,
+    "ManualResponseDelaySeconds":  10
+}
